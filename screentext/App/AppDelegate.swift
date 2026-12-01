@@ -138,6 +138,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// An older copy (e.g. a stale build) would also receive the global shortcut and,
     /// lacking the current Screen Recording grant, show the permission alert.
     private func terminateOtherInstances() {
+        // XCTest launches extra hosts with this bundle id. Killing them fails a random test in 0s.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return }
         guard let bundleID = Bundle.main.bundleIdentifier else { return }
         let ownPID = ProcessInfo.processInfo.processIdentifier
         NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
