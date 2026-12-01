@@ -20,10 +20,17 @@ final class OCRHistoryManagerTests: XCTestCase {
         tempFolder.appendingPathComponent("history.json")
     }
 
-    private func waitForPersistence() {
-        let exp = expectation(description: "history write")
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.15) { exp.fulfill() }
-        wait(for: [exp], timeout: 1)
+    private func waitForHistoryFile(at url: URL, file: StaticString = #file, line: UInt = #line) {
+        let deadline = Date().addingTimeInterval(3)
+        while Date() < deadline {
+            if FileManager.default.fileExists(atPath: url.path),
+               let data = try? Data(contentsOf: url),
+               !data.isEmpty {
+                return
+            }
+            Thread.sleep(forTimeInterval: 0.02)
+        }
+        XCTFail("history not persisted", file: file, line: line)
     }
 
     func testDeduplicatesIdenticalBackToBackText() {
@@ -39,7 +46,7 @@ final class OCRHistoryManagerTests: XCTestCase {
         let url = historyURL()
         let manager = OCRHistoryManager(storageFileURL: url)
         manager.add(text: "persist me", source: .captured)
-        waitForPersistence()
+        waitForHistoryFile(at: url)
 
         let reloaded = OCRHistoryManager(storageFileURL: url)
         XCTAssertEqual(reloaded.entries.first?.text, "persist me")
