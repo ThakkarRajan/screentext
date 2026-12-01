@@ -1,25 +1,25 @@
-# Selectext — Cursor project rules
+# Screen Text — Cursor project rules
 
-**Selectext** — copy text from anything on screen. Lightweight **macOS menu bar** app (`ScreenOCR/` source tree): select screen region → on-device **Vision OCR** → clipboard. No network for OCR.
+**Screen Text** — copy text from anything on screen. Lightweight **macOS menu bar** app (`screentext/` source tree): select screen region → on-device **Vision OCR** → clipboard. No network for OCR.
 
 ## Stack
 
 - Swift 5, SwiftUI + AppKit where needed (overlays, `NSWindow`)
 - macOS 14+ (`LSUIElement` — menu bar first)
 - SPM: `KeyboardShortcuts` only
-- Xcode project: `Selectext.xcodeproj` (scheme **Selectext** → `Selectext.app`)
+- Xcode project: `ScreenText.xcodeproj` (scheme **ScreenText** → `ScreenText.app`)
 
 ## Repository layout
 
 | Path | Purpose |
 |------|---------|
-| `ScreenOCR/App/` | `ScreenOCRApp`, `AppModel`, `AppDelegate`, launch state |
-| `ScreenOCR/Capture/` | Region overlay, ScreenCaptureKit capture, capture pipeline |
-| `ScreenOCR/OCR/` | `VNRecognizeTextRequest` |
-| `ScreenOCR/UI/` | Menu bar panel, settings, history, preview, tutorial windows |
-| `ScreenOCR/Shortcuts/` | Global ⌘⇧T, Accessibility helpers |
-| `ScreenOCR/History/` | Local JSON history |
-| `ScreenOCR/Notifications/` | UserNotifications |
+| `screentext/App/` | `ScreenTextApp`, `AppModel`, `AppDelegate`, launch state |
+| `screentext/Capture/` | Region overlay, ScreenCaptureKit capture, capture pipeline |
+| `screentext/OCR/` | `VNRecognizeTextRequest` |
+| `screentext/UI/` | Menu bar panel, settings, history, preview, tutorial windows |
+| `screentext/Shortcuts/` | Global ⌘⇧T, Accessibility helpers |
+| `screentext/History/` | Local JSON history |
+| `screentext/Notifications/` | UserNotifications |
 | `docs/agents/` | Issue tracker, triage labels, domain doc rules |
 | `docs/adr/` | Architecture decision records (create when needed) |
 | `.scratch/` | Local markdown specs and tickets |
@@ -41,7 +41,7 @@
 4. **Capture UX** — show selection overlay even when permission pending; verify capture access after region is chosen.
 5. **Errors** — user-facing copy via `NotificationManager` + `statusMessage`; log unexpected errors with `NSLog`.
 6. **No network** — do not add cloud OCR or telemetry unless explicitly requested.
-7. **Xcode** — add new Swift files to `Selectext.xcodeproj/project.pbxproj` when creating files.
+7. **Xcode** — add new Swift files to `ScreenText.xcodeproj/project.pbxproj` when creating files.
 8. **Commits** — only when the user asks; never force-push `main`.
 
 ## UI rules
@@ -55,8 +55,8 @@
 
 ```bash
 cd /Users/rajan/Desktop/Github/screentext
-xcodebuild -scheme Selectext -configuration Debug -destination 'platform=macOS' -derivedDataPath build build
-open build/Build/Products/Debug/Selectext.app
+xcodebuild -scheme ScreenText -configuration Debug -destination 'platform=macOS' -derivedDataPath build build
+open build/Build/Products/Debug/ScreenText.app
 ```
 
 Do not commit `build/`, `DerivedData/`, `graphify-out/`, or `xcuserdata/`.

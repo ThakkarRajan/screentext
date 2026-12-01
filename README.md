@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="ScreenOCR/Resources/Assets.xcassets/AppIcon.appiconset/icon_256x256.png" width="128" height="128" alt="Selectext app icon" />
+  <img src="screentext/Resources/Assets.xcassets/AppIcon.appiconset/icon_256x256.png" width="128" height="128" alt="Screen Text app icon" />
 </p>
 
-# Selectext
+# Screen Text
 
 **Copy text from anything on screen.**
 
 Menu bar screen OCR → clipboard. On-device Vision. No account.
 
-**Brand:** app icon master `ScreenOCR/Resources/Branding/AppIcon-source.jpg` (1024×1024). Menu bar template: `Glyph.svg` / `MenuBarIcon.svg`.
+**Brand:** emerald UI accent in `ScreentextDesign.swift`. Menu bar uses SF Symbol `text.viewfinder`. App icon: `AppIcon.appiconset` from `Branding/AppIcon.svg` (emerald, viewfinder + lines, no “A” tile). **Xcode scheme icon:** after changing `AppIcon`, run **Product → Clean Build Folder**, quit Xcode, reopen — otherwise the toolbar can show a cached blue icon from DerivedData.
 
 ## Features
 
@@ -34,20 +34,20 @@ There is no signed release binary in this repo yet — build and run locally (se
 ### Option A — Xcode
 
 1. Clone this repository.
-2. Open `Selectext.xcodeproj` in Xcode.
-3. Select the **Selectext** scheme and **My Mac**.
+2. Open `ScreenText.xcodeproj` in Xcode.
+3. Select the **ScreenText** scheme and **My Mac**.
 4. Run (**⌘R**).
 
 ### Option B — Terminal
 
 ```bash
-git clone https://github.com/ThakkarRajan/Selectext.git
-cd Selectext
-xcodebuild -scheme Selectext -configuration Debug -destination 'platform=macOS' -derivedDataPath build build
-open build/Build/Products/Debug/Selectext.app
+git clone https://github.com/ThakkarRajan/screentext.git
+cd screentext
+xcodebuild -scheme ScreenText -configuration Debug -destination 'platform=macOS' -derivedDataPath build build
+open build/Build/Products/Debug/ScreenText.app
 ```
 
-On first launch, Selectext opens **Getting Started** and may ask for permissions (see below).
+On first launch, Screen Text opens **Getting Started** and may ask for permissions (see below).
 
 ## How to use
 
@@ -67,13 +67,13 @@ You can change the shortcut in **Settings**.
 | **Accessibility** | Global hotkey via [KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts) (only if macOS prompts) |
 | **Notifications** | Optional success feedback (first run may prompt) |
 
-Grant **Screen Recording** in **System Settings → Privacy & Security → Screen Recording** and enable Selectext.
+Grant **Screen Recording** in **System Settings → Privacy & Security → Screen Recording** and enable Screen Text.
 
 ## Privacy
 
 - OCR runs **entirely on device**.
 - No network calls for recognition.
-- History is a **local JSON file** in `~/Library/Application Support/Selectext/`.
+- History is a **local JSON file** in `~/Library/Application Support/Screen Text/`.
 
 ## Architecture
 
@@ -86,30 +86,30 @@ Grant **Screen Recording** in **System Settings → Privacy & Security → Scree
 | `ShortcutManager` | Global shortcut |
 | `OCRHistoryManager` | Local history on disk |
 
-SwiftUI + AppKit (`LSUIElement` — menu bar app). Source lives under `ScreenOCR/`.
+SwiftUI + AppKit (`LSUIElement` — menu bar app). Source lives under `screentext/`.
 
 ## Troubleshooting
 
 ### Console: `linkd.autoShortcut`
 
-Harmless macOS noise around App Intents / Shortcuts registration. Selectext does not integrate with Shortcuts.
+Harmless macOS noise around App Intents / Shortcuts registration. Screen Text does not integrate with Shortcuts.
 
 ### App quits right after launch (macOS 26+)
 
-Check **Control Center → Menu Bar** and keep the Selectext item **visible**. A hidden menu bar extra plus a Dock-less app can cause SwiftUI to exit; the app may show a Dock icon as a fallback.
+Check **Control Center → Menu Bar** and keep the Screen Text item **visible**. A hidden menu bar extra plus a Dock-less app can cause SwiftUI to exit; the app may show a Dock icon as a fallback.
 
 ### Capture does nothing
 
-Confirm **Screen Recording** is enabled for Selectext in System Settings, then try again.
+Confirm **Screen Recording** is enabled for Screen Text in System Settings, then try again.
 
 ## Development
 
 ```bash
-xcodebuild -scheme Selectext -configuration Debug -destination 'platform=macOS' -derivedDataPath build build
+xcodebuild -scheme ScreenText -configuration Debug -destination 'platform=macOS' -derivedDataPath build build
 ```
 
 ```bash
-xcodebuild test -project Selectext.xcodeproj -scheme Selectext -configuration Debug -destination 'platform=macOS' -derivedDataPath build
+xcodebuild test -project ScreenText.xcodeproj -scheme ScreenText -configuration Debug -destination 'platform=macOS' -derivedDataPath build
 ```
 
 Agent and contributor notes: `AGENTS.md`, `cursor.md`. Issues and specs for maintainers may live under `.scratch/` and `docs/agents/`.
