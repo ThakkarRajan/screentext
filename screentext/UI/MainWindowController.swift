@@ -162,8 +162,9 @@ struct MainWindowView: View {
         case .settings:
             ScrollView {
                 SettingsView(appModel: appModel)
-                    .padding(.vertical, 12)
-                    .padding(.horizontal, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 4)
+                    .padding(.horizontal, 12)
             }
         }
     }

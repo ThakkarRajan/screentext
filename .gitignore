@@ -1,4 +1,5 @@
 build/
+.scratch/
 graphify-out/
 DerivedData/
 *.xcuserstate

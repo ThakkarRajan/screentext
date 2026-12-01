@@ -22,7 +22,6 @@
 | `screentext/Notifications/` | UserNotifications |
 | `docs/agents/` | Issue tracker, triage labels, domain doc rules |
 | `docs/adr/` | Architecture decision records (create when needed) |
-| `.scratch/` | Local markdown specs and tickets |
 | `graphify-out/` | Code knowledge graph (generated; gitignored) |
 
 ## Architecture
@@ -65,7 +64,7 @@ Do not commit `build/`, `DerivedData/`, `graphify-out/`, or `xcuserdata/`.
 
 Configured via `setup-matt-pocock-skills`. Details in `AGENTS.md` and:
 
-- **Issues**: `.scratch/<feature>/spec.md` and `issues/NN-slug.md` — see `docs/agents/issue-tracker.md`
+- **Issues** (optional local): see `docs/agents/issue-tracker.md`
 - **Triage labels**: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix` — see `docs/agents/triage-labels.md`
 - **Domain**: `GLOSSARY.md` + `docs/adr/` when they exist — see `docs/agents/domain.md`
 

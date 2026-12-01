@@ -15,5 +15,5 @@ Quick constraints:
 - Menu bar icon: template asset `MenuBarIcon`; full icon in `AppIcon.appiconset`.
 - Default capture shortcut: **⌘⇧2** (`ShortcutManager` / KeyboardShortcuts).
 - Permissions: one Screen Recording prompt per session; no repeated Accessibility prompts on capture shortcut.
-- Issues in `.scratch/`; see `docs/agents/`. Code graph in `graphify-out/` (gitignored).
+- Code graph in `graphify-out/` (gitignored). Optional local agent notes: `docs/agents/`.
 - New Swift files must be added to `ScreenText.xcodeproj`. No commits unless user asks.

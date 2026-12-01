@@ -5,7 +5,7 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var appModel: AppModel
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Settings")
                     .font(.title.bold())
@@ -16,9 +16,11 @@ struct SettingsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Form {
             Section {
-                OpenAtLoginToggle()
+                OpenAtLoginToggle(showsHelpCaption: false)
             } header: {
                 Text("General")
+            } footer: {
+                Text("Start Screen Text when you sign in to this Mac. You can change this anytime in Settings.")
             }
 
             Section {
@@ -54,7 +56,9 @@ struct SettingsView: View {
             }
 
             Section {
-                TextField("Languages", text: languagesBinding, prompt: Text("en-US"))
+                LabeledContent("Languages") {
+                    TextField("", text: languagesBinding, prompt: Text("en-US"))
+                }
             } header: {
                 Text("OCR languages")
             } footer: {
@@ -62,13 +66,13 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480)
-        .fixedSize(horizontal: false, vertical: true)
         .onAppear {
             NSApp.activate(ignoringOtherApps: true)
             appModel.syncPermissionsAfterSystemChange()
         }
         }
+        .padding(20)
+        .frame(minWidth: 460, idealWidth: 500, maxWidth: .infinity, alignment: .topLeading)
     }
 
     private var permissionRow: some View {
@@ -82,6 +86,7 @@ struct SettingsView: View {
                         Text("Allowed")
                             .foregroundStyle(.secondary)
                     }
+                    .frame(maxWidth: .infinity)
                 } icon: {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(.green)
@@ -106,13 +111,8 @@ struct SettingsView: View {
 
     private var languagesBinding: Binding<String> {
         Binding(
-            get: { appModel.recognitionLanguages.joined(separator: ", ") },
-            set: { value in
-                appModel.recognitionLanguages = value
-                    .split(separator: ",")
-                    .map { $0.trimmingCharacters(in: .whitespaces) }
-                    .filter { !$0.isEmpty }
-            }
+            get: { RecognitionLanguageCodes.displayString(for: appModel.recognitionLanguages) },
+            set: { appModel.recognitionLanguages = RecognitionLanguageCodes.parse($0) }
         )
     }
 }

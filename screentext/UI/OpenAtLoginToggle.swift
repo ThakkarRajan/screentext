@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Login item toggle shared by Settings and Getting Started.
 struct OpenAtLoginToggle: View {
+    var showsHelpCaption = true
     @State private var openAtLogin = LoginItemManager.isEnabled
     @State private var loginItemError: String?
 
@@ -12,7 +13,7 @@ struct OpenAtLoginToggle: View {
                 Text(loginItemError)
                     .font(.caption)
                     .foregroundStyle(.red)
-            } else {
+            } else if showsHelpCaption {
                 Text("Start Screen Text when you sign in to this Mac. You can change this anytime in Settings.")
                     .font(.caption)
                     .foregroundStyle(.secondary)

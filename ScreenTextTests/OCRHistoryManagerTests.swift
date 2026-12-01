@@ -20,10 +20,17 @@ final class OCRHistoryManagerTests: XCTestCase {
         tempFolder.appendingPathComponent("history.json")
     }
 
-    private func waitForPersistence() {
-        let exp = expectation(description: "history write")
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.15) { exp.fulfill() }
-        wait(for: [exp], timeout: 1)
+    private func waitForHistoryFile(at url: URL, file: StaticString = #file, line: UInt = #line) {
+        let deadline = Date().addingTimeInterval(3)
+        while Date() < deadline {
+            if FileManager.default.fileExists(atPath: url.path),
+               let data = try? Data(contentsOf: url),
+               !data.isEmpty {
+                return
+            }
+            Thread.sleep(forTimeInterval: 0.02)
+        }
+        XCTFail("history not persisted", file: file, line: line)
     }
 
     func testDeduplicatesIdenticalBackToBackText() {
@@ -39,7 +46,7 @@ final class OCRHistoryManagerTests: XCTestCase {
         let url = historyURL()
         let manager = OCRHistoryManager(storageFileURL: url)
         manager.add(text: "persist me", source: .captured)
-        waitForPersistence()
+        waitForHistoryFile(at: url)
 
         let reloaded = OCRHistoryManager(storageFileURL: url)
         XCTAssertEqual(reloaded.entries.first?.text, "persist me")
@@ -51,5 +58,32 @@ final class OCRHistoryManagerTests: XCTestCase {
         manager.add(text: "one")
         manager.clearAll()
         XCTAssertTrue(manager.entries.isEmpty)
+    }
+
+    func testDifferentTextCreatesMultipleEntries() {
+        let manager = OCRHistoryManager(storageFileURL: historyURL())
+        manager.add(text: "first")
+        manager.add(text: "second")
+        XCTAssertEqual(manager.entries.count, 2)
+        XCTAssertEqual(manager.entries[0].text, "second")
+        XCTAssertEqual(manager.entries[1].text, "first")
+    }
+
+    func testDedupeSameTextBackToBackKeepsSingleEntry() {
+        let manager = OCRHistoryManager(storageFileURL: historyURL())
+        manager.add(text: "same", source: .captured)
+        manager.add(text: "same", source: .copied)
+        XCTAssertEqual(manager.entries.count, 1)
+        XCTAssertEqual(manager.entries[0].source, .captured)
+    }
+
+    func testCapsHistoryAtTwoHundredEntries() {
+        let manager = OCRHistoryManager(storageFileURL: historyURL())
+        for i in 0..<205 {
+            manager.add(text: "line-\(i)")
+        }
+        XCTAssertEqual(manager.entries.count, 200)
+        XCTAssertEqual(manager.entries.first?.text, "line-204")
+        XCTAssertEqual(manager.entries.last?.text, "line-5")
     }
 }

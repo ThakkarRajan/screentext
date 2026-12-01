@@ -31,20 +31,17 @@ final class AuxiliaryWindowPresenter: NSObject, NSWindowDelegate {
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
+        DispatchQueue.main.async {
+            guard window.isVisible else { return }
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+        }
     }
 
     func windowWillClose(_ notification: Notification) {
-        let closing = notification.object as? NSWindow
         DispatchQueue.main.async {
-            let anotherWindowOpen = NSApp.windows.contains { window in
-                window !== closing
-                    && window.isVisible
-                    && window.styleMask.contains(.titled)
-                    && !(window is NSPanel)
-            }
-            if !anotherWindowOpen {
-                MenuBarLaunchSupport.applyLaunchPolicy()
-            }
+            MenuBarLaunchSupport.syncActivationPolicy()
         }
     }
 }
