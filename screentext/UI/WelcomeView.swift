@@ -163,6 +163,11 @@ struct WelcomeView: View {
                 permissionStatus
             } else if triedCapture {
                 tryResult.screentextCard()
+            } else if appModel.capturePhase != .idle {
+                CaptureInProgressBanner(phase: appModel.capturePhase) {
+                    appModel.cancelCapture()
+                }
+                .screentextCard()
             } else {
                 Button {
                     captureCountAtTryStart = appModel.captureCount
@@ -174,7 +179,6 @@ struct WelcomeView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(ScreentextDesign.accent)
                 .controlSize(.large)
-                .disabled(appModel.isSelectingRegion)
             }
         }
     }

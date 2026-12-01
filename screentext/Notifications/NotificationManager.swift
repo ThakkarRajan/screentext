@@ -74,6 +74,17 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         )
     }
 
+    func showNotice(title: String, body: String) {
+        deliver(
+            NotificationPayload(
+                title: title,
+                subtitle: "Screen Text",
+                body: body,
+                playSound: false
+            )
+        )
+    }
+
     private func deliver(_ payload: NotificationPayload) {
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             guard settings.authorizationStatus == .authorized

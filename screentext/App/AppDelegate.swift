@@ -47,18 +47,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
-        LaunchSessionState.wasLaunchedAtLogin = LoginItemManager.wasLaunchedAtLogin
+        // Menu bar app. Session resume (restart, re-login, shutdown → reopen windows)
+        // must not bring this process back with its window. Open at Login still starts it.
+        NSApp.disableRelaunchOnLogin()
+        LaunchSessionState.noteExplicitSystemLaunch(NSAppleEventManager.shared().currentAppleEvent)
         terminateOtherInstances()
         ProcessInfo.processInfo.disableAutomaticTermination("Screen Text menu bar utility")
         MenuBarLaunchSupport.applyLaunchPolicy()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        LaunchSessionState.capture(
+            event: NSAppleEventManager.shared().currentAppleEvent,
+            isDefaultLaunch: Self.isDefaultLaunch(notification)
+        )
         installStatusItem()
         registerOpenAndReopenAppleEvents()
         DispatchQueue.main.async {
             AppModelRef.current?.presentMainUIOnLaunchIfNeeded()
         }
+        // shortcut: ignores Dock reopen for 2s after a system relaunch, extend if resume events arrive later
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            LaunchSessionState.suppressReopenBurst = false
+        }
+    }
+
+    func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
+        false
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        MainWindowController.shared.close()
+        FeatureWindowController.shared.closePreview()
+        return .terminateNow
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
@@ -67,6 +88,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Dock icon while a window is open (regular activation policy).
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        guard !LaunchSessionState.suppressReopenBurst else { return true }
         AppModelRef.current?.openMainWindowFromExternalLaunch()
         return true
     }
@@ -88,6 +110,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func handleOpenAppleEvent(_ event: NSAppleEventDescriptor, withReply reply: NSAppleEventDescriptor) {
+        LaunchSessionState.noteExplicitSystemLaunch(event)
         DispatchQueue.main.async {
             AppModelRef.current?.presentMainUIOnLaunchIfNeeded()
         }
@@ -95,9 +118,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Finder, Launchpad, or Spotlight while Screen Text is already running.
     @objc private func handleReopenAppleEvent(_ event: NSAppleEventDescriptor, withReply reply: NSAppleEventDescriptor) {
+        guard !LaunchSessionState.suppressReopenBurst else { return }
         DispatchQueue.main.async {
             AppModelRef.current?.openMainWindowFromExternalLaunch()
         }
+    }
+
+    private static func isDefaultLaunch(_ notification: Notification) -> Bool {
+        guard let value = notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] else { return true }
+        if let number = value as? NSNumber { return number.boolValue }
+        if let flag = value as? Bool { return flag }
+        return true
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -107,6 +138,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// An older copy (e.g. a stale build) would also receive the global shortcut and,
     /// lacking the current Screen Recording grant, show the permission alert.
     private func terminateOtherInstances() {
+        // XCTest launches extra hosts with this bundle id. Killing them fails a random test in 0s.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return }
         guard let bundleID = Bundle.main.bundleIdentifier else { return }
         let ownPID = ProcessInfo.processInfo.processIdentifier
         NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)

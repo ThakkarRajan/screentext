@@ -6,8 +6,13 @@ import SwiftUI
 final class AppModel: ObservableObject {
     @Published var lastExtractedText: String = ""
     @Published var previewDraftText: String = ""
-    @Published var isSelectingRegion = false
+    @Published private(set) var capturePhase: CapturePhase = .idle
     @Published var statusMessage: String?
+
+    /// True while the user is selecting a region or Vision is reading the capture.
+    var isSelectingRegion: Bool { capturePhase != .idle }
+
+    private var activeCaptureTask: Task<Void, Never>?
     /// Increments after each capture whose text reached the clipboard.
     @Published private(set) var captureCount = 0
     @Published private(set) var shortcutDisplay = ShortcutManager.displayString
@@ -70,10 +75,12 @@ final class AppModel: ObservableObject {
     }
 
     /// Finder, Launchpad, Spotlight, and Dock send a reopen Apple event when the user opens the app.
+    /// Login, restart, and shutdown resume do not.
     func presentMainUIOnLaunchIfNeeded() {
+        guard LaunchSessionState.didCaptureLaunchPolicy else { return }
         guard !LaunchSessionState.didPresentMainWindowThisSession else { return }
         LaunchSessionState.didPresentMainWindowThisSession = true
-        guard !LaunchSessionState.wasLaunchedAtLogin else { return }
+        guard !LaunchSessionState.suppressLaunchPresentation else { return }
         presentMainUIOnLaunch()
     }
 
@@ -106,15 +113,45 @@ final class AppModel: ObservableObject {
     }
 
     func beginCaptureFromShortcut() {
-        guard !isSelectingRegion else { return }
+        guard capturePhase == .idle else {
+            reportCaptureBusy(bringWindowForward: true)
+            return
+        }
         startRegionSelection()
     }
 
     func startRegionSelection() {
-        guard !isSelectingRegion else { return }
+        guard capturePhase == .idle else {
+            reportCaptureBusy(bringWindowForward: true)
+            return
+        }
 
         guard ensureScreenCaptureAccess() else { return }
         beginRegionSelectionOverlay()
+    }
+
+    func cancelCapture() {
+        switch capturePhase {
+        case .idle:
+            return
+        case .selectingRegion:
+            regionSelectionManager.cancel()
+        case .recognizingText:
+            activeCaptureTask?.cancel()
+            activeCaptureTask = nil
+            capturePhase = .idle
+            statusMessage = nil
+        }
+    }
+
+    private func reportCaptureBusy(bringWindowForward: Bool) {
+        guard let body = CaptureBusyMessaging.notificationBody(for: capturePhase) else { return }
+        statusMessage = body
+        notificationManager.requestAuthorizationIfNeeded()
+        notificationManager.showNotice(title: "Capture in progress", body: body)
+        if bringWindowForward {
+            showMainWindow(section: .clipboard)
+        }
     }
 
     /// Never shows the overlay without access: it sits above the system prompt and the
@@ -143,21 +180,29 @@ final class AppModel: ObservableObject {
     }
 
     private func beginRegionSelectionOverlay() {
-        guard !isSelectingRegion else { return }
-        isSelectingRegion = true
+        guard capturePhase == .idle else { return }
+        capturePhase = .selectingRegion
+        statusMessage = nil
 
         regionSelectionManager.begin { [weak self] result in
             Task { @MainActor in
                 guard let self else { return }
-                defer { self.isSelectingRegion = false }
 
                 switch result {
                 case .cancelled:
-                    break
+                    self.capturePhase = .idle
                 case .failure(let error):
+                    self.capturePhase = .idle
                     self.reportUserError(title: "Capture Failed", error: error)
                 case .success(let rect):
-                    await self.processCapture(in: rect)
+                    self.capturePhase = .recognizingText
+                    self.activeCaptureTask = Task { @MainActor in
+                        await self.processCapture(in: rect)
+                        if !Task.isCancelled {
+                            self.capturePhase = .idle
+                        }
+                        self.activeCaptureTask = nil
+                    }
                 }
             }
         }
@@ -165,6 +210,7 @@ final class AppModel: ObservableObject {
 
     private func processCapture(in rect: CGRect) async {
         do {
+            try Task.checkCancellation()
             guard rect.width >= 2, rect.height >= 2 else {
                 reportUserError(title: "Selection Too Small", message: "Drag a larger region and try again.")
                 return
@@ -200,6 +246,8 @@ final class AppModel: ObservableObject {
             if showPreviewAfterCapture {
                 showPreviewWindow()
             }
+        } catch is CancellationError {
+            return
         } catch let error as ScreenCaptureError {
             reportScreenCaptureError(error)
         } catch OCRError.noResults {

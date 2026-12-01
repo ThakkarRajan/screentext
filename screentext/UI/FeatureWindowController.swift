@@ -22,6 +22,7 @@ final class AuxiliaryWindowPresenter: NSObject, NSWindowDelegate {
             : [.titled, .closable, .miniaturizable]
         window.setContentSize(size)
         window.isReleasedWhenClosed = false
+        window.isRestorable = false
         window.delegate = self
         window.center()
         return window
