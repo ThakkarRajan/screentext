@@ -17,7 +17,7 @@
 | `screentext/Capture/` | Region overlay, ScreenCaptureKit capture, capture pipeline |
 | `screentext/OCR/` | `VNRecognizeTextRequest` |
 | `screentext/UI/` | Menu bar panel, settings, history, preview, tutorial windows |
-| `screentext/Shortcuts/` | Global ⌘⇧T, Accessibility helpers |
+| `screentext/Shortcuts/` | Global ⌘⇧2, Accessibility helpers |
 | `screentext/History/` | Local JSON history |
 | `screentext/Notifications/` | UserNotifications |
 | `docs/agents/` | Issue tracker, triage labels, domain doc rules |
@@ -84,7 +84,7 @@ graphify . --code-only && graphify cluster-only .
 ## Exploration hints
 
 - Hub types: `AppModel`, `RegionSelectionManager`, `CapturePipeline`, `MainWindowController`, `FeatureWindowController`.
-- Global shortcut default: **⌘⇧T** (not ⌘⇧E).
+- Global shortcut default: **⌘⇧2** (not ⌘⇧T).
 
 ## When unsure
 

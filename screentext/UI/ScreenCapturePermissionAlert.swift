@@ -1,6 +1,6 @@
 import AppKit
 
-/// App-level alert (not tied to the menu bar panel) so it also appears for ⌘⇧T captures.
+/// App-level alert (not tied to the menu bar panel) so it also appears for ⌘⇧2 captures.
 @MainActor
 enum ScreenCapturePermissionAlert {
     static func present() {

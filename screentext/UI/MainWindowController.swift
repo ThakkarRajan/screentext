@@ -90,6 +90,10 @@ struct MainWindowView: View {
 
     private var sidebarHeader: some View {
         HStack(spacing: 10) {
+            Image("MenuBarIcon")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Screen Text")
                     .font(.headline)

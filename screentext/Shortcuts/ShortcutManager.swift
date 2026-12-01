@@ -2,7 +2,7 @@ import Foundation
 import KeyboardShortcuts
 
 extension KeyboardShortcuts.Name {
-    static let captureText = Self("captureText", default: .init(.t, modifiers: [.command, .shift]))
+    static let captureText = Self("captureText", default: .init(.two, modifiers: [.command, .shift]))
 }
 
 @MainActor
@@ -12,7 +12,7 @@ final class ShortcutManager {
 
     private init() {}
 
-    /// Current capture shortcut for UI copy, e.g. "⇧⌘T".
+    /// Current capture shortcut for UI copy, e.g. "⇧⌘2".
     static var displayString: String {
         KeyboardShortcuts.getShortcut(for: .captureText)?.description ?? "No shortcut"
     }
@@ -27,7 +27,7 @@ final class ShortcutManager {
 
     func configure(appModel: AppModel) {
         self.appModel = appModel
-        migrateToCommandShiftTIfNeeded()
+        migrateToCommandShift2IfNeeded()
         KeyboardShortcuts.enable(.captureText)
         KeyboardShortcuts.onKeyUp(for: .captureText) { [weak appModel] in
             Task { @MainActor in
@@ -36,12 +36,15 @@ final class ShortcutManager {
         }
     }
 
-    private func migrateToCommandShiftTIfNeeded() {
-        let migrationKey = "captureShortcutMigratedToCommandShiftT_v1"
+    private func migrateToCommandShift2IfNeeded() {
+        let migrationKey = "captureShortcutMigratedToCommandShift2_v1"
         guard !UserDefaults.standard.bool(forKey: migrationKey) else { return }
 
-        let target = KeyboardShortcuts.Shortcut(.t, modifiers: [.command, .shift])
-        KeyboardShortcuts.setShortcut(target, for: .captureText)
+        let previousDefault = KeyboardShortcuts.Shortcut(.t, modifiers: [.command, .shift])
+        let target = KeyboardShortcuts.Shortcut(.two, modifiers: [.command, .shift])
+        if KeyboardShortcuts.getShortcut(for: .captureText) == previousDefault {
+            KeyboardShortcuts.setShortcut(target, for: .captureText)
+        }
         UserDefaults.standard.set(true, forKey: migrationKey)
     }
 }

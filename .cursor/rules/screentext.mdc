@@ -10,7 +10,10 @@ Read and follow **`cursor.md`** at the repo root for architecture, agent/skills 
 Quick constraints:
 
 - macOS menu-bar Swift app; on-device Vision OCR only; minimal scoped diffs.
-- `AppModel` coordinates capture → OCR → clipboard; auxiliary UI via `FeatureWindowController` / `TutorialWindowController`, not menu-only `openWindow`.
+- Source under `screentext/`; Xcode: `ScreenText.xcodeproj` (scheme **ScreenText**).
+- `AppModel` coordinates capture → OCR → clipboard; auxiliary UI via `FeatureWindowController` / `MainWindowController`, not menu-only `openWindow`.
+- Menu bar icon: template asset `MenuBarIcon`; full icon in `AppIcon.appiconset`.
+- Default capture shortcut: **⌘⇧2** (`ShortcutManager` / KeyboardShortcuts).
 - Permissions: one Screen Recording prompt per session; no repeated Accessibility prompts on capture shortcut.
 - Issues in `.scratch/`; see `docs/agents/`. Code graph in `graphify-out/` (gitignored).
 - New Swift files must be added to `ScreenText.xcodeproj`. No commits unless user asks.

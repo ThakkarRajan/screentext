@@ -107,10 +107,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.autosaveName = autosaveName
         if let button = item.button {
-            if let image = NSImage(systemSymbolName: "text.viewfinder", accessibilityDescription: nil)?
-                .withSymbolConfiguration(.init(pointSize: 13, weight: .semibold))
-            {
+            if let image = NSImage(named: "MenuBarIcon") {
                 image.isTemplate = true
+                image.size = NSSize(width: 18, height: 18)
                 button.image = image
             }
             button.toolTip = "Screen Text — copy text from screen"

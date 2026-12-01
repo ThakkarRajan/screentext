@@ -8,13 +8,13 @@
 
 Menu bar screen OCR → clipboard. On-device Vision. No account.
 
-**Brand:** emerald UI accent in `ScreentextDesign.swift`. Menu bar uses SF Symbol `text.viewfinder`. App icon: `AppIcon.appiconset` from `Branding/AppIcon.svg` (emerald, viewfinder + lines, no “A” tile). **Xcode scheme icon:** after changing `AppIcon`, run **Product → Clean Build Folder**, quit Xcode, reopen — otherwise the toolbar can show a cached blue icon from DerivedData.
+**Brand:** lime **ST** mark on dark charcoal in `AppIcon.appiconset` (source: `Branding/AppIcon-source.png`). Menu bar uses template `MenuBarIcon` in the asset catalog. **Xcode scheme icon:** after changing `AppIcon`, run **Product → Clean Build Folder**, quit Xcode, reopen — otherwise the toolbar can show a cached icon from DerivedData.
 
 ## Features
 
 - **Region capture** — select any rectangle on any display
 - **On-device OCR** — [`VNRecognizeTextRequest`](https://developer.apple.com/documentation/vision/vnrecognizetextrequest); text stays on your Mac
-- **Global shortcut** — default **⌘⇧T** (customizable in Settings)
+- **Global shortcut** — default **⌘⇧2** (customizable in Settings)
 - **Clipboard-first** — recognized text is copied automatically; paste with **⌘V**
 - **History** — recent extractions stored locally under Application Support
 - **Menu bar UI** — capture, history, settings, and getting-started guide without a Dock icon
@@ -51,7 +51,7 @@ On first launch, Screen Text opens **Getting Started** and may ask for permissio
 
 ## How to use
 
-1. Press **⌘⇧T** (or choose **Capture Text** from the menu bar icon).
+1. Press **⌘⇧2** (or choose **Capture Text** from the menu bar icon).
 2. Drag a rectangle over the text you want.
 3. Wait a moment — text is copied to the clipboard.
 4. Paste anywhere with **⌘V**.
