@@ -20,7 +20,7 @@ Single-context repo (most repos):
 ├── docs/adr/
 │   ├── 0001-event-sourced-orders.md
 │   └── 0002-postgres-for-write-model.md
-└── ScreenOCR/
+└── screentext/
 ```
 
 ## Use the glossary's vocabulary
