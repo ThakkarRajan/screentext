@@ -46,7 +46,7 @@
 ## UI rules
 
 - Menu bar panel: primary **Capture Text**; links to Getting Started, Last Extraction, History, Settings.
-- Main window (`MainWindowController`): sidebar with Clipboard (history), Getting Started (`WelcomeView`), Settings. Opens on every launch and on reopen; first launch starts on Getting Started.
+- Main window (`MainWindowController`): sidebar with Clipboard (history), Getting Started (`WelcomeView`), Settings. Opens on a user launch (Finder, Dock, Spotlight, Launchpad) and on reopen. Stays closed when macOS starts the app at login or resumes it after restart, re-login, or shutdown. First user launch starts on Getting Started.
 - Settings: `SettingsLink` + `KeyboardShortcuts.Recorder`; permission rows link to System Settings only when not granted.
 - Keep permission UI short — no duplicate system + custom dialogs for the same permission in one flow.
 

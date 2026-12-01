@@ -35,6 +35,31 @@ extension View {
     }
 }
 
+struct CaptureInProgressBanner: View {
+    let phase: CapturePhase
+    var onCancel: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ProgressView()
+                .controlSize(.small)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(CaptureBusyMessaging.statusTitle(for: phase))
+                    .font(.callout.weight(.medium))
+                if let subtitle = CaptureBusyMessaging.statusSubtitle(for: phase) {
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
+            Button("Cancel", action: onCancel)
+                .keyboardShortcut(.cancelAction)
+        }
+    }
+}
+
 struct SourceBadge: View {
     let source: OCRHistoryEntry.Source
 

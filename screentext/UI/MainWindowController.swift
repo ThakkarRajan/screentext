@@ -52,6 +52,10 @@ final class MainWindowController {
         self.window = window
         AuxiliaryWindowPresenter.shared.show(window)
     }
+
+    func close() {
+        window?.close()
+    }
 }
 
 struct MainWindowView: View {
@@ -133,20 +137,27 @@ struct MainWindowView: View {
         switch appModel.mainWindowSection {
         case .clipboard:
             VStack(spacing: 0) {
-                HStack(spacing: 14) {
-                    Button {
-                        appModel.startRegionSelection()
-                    } label: {
-                        Label("Capture Text", systemImage: "viewfinder")
+                Group {
+                    if appModel.capturePhase != .idle {
+                        CaptureInProgressBanner(phase: appModel.capturePhase) {
+                            appModel.cancelCapture()
+                        }
+                    } else {
+                        HStack(spacing: 14) {
+                            Button {
+                                appModel.startRegionSelection()
+                            } label: {
+                                Label("Capture Text", systemImage: "viewfinder")
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(ScreentextDesign.accent)
+                            .controlSize(.large)
+                            Text("or press \(appModel.shortcutDisplay)")
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                            Spacer(minLength: 0)
+                        }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(ScreentextDesign.accent)
-                    .controlSize(.large)
-                    .disabled(appModel.isSelectingRegion)
-                    Text("or press \(appModel.shortcutDisplay)")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                    Spacer(minLength: 0)
                 }
                 .screentextCard()
                 .padding(.horizontal, 20)
