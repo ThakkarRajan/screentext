@@ -27,18 +27,26 @@ Menu bar screen OCR → clipboard. On-device Vision. No account.
 | **Hardware** | Apple Silicon or Intel |
 | **Build** | Xcode 15+ (to compile from source) |
 
-There is no signed release binary in this repo yet — build and run locally (see below).
+**Install without building:** download [`ScreenText.dmg`](ScreenText.dmg), open it, drag **Screen Text** to **Applications**, then launch from there. Same first-run permissions as below.
 
 ## Quick start
 
-### Option A — Xcode
+### Option A — DMG (no Xcode)
+
+1. Download [`ScreenText.dmg`](ScreenText.dmg) from this repository.
+2. Open the disk image and drag **Screen Text** into **Applications**.
+3. Open **Screen Text** from **Applications** (or Spotlight).
+
+To compile from source instead, use Option B or C.
+
+### Option B — Xcode
 
 1. Clone this repository.
 2. Open `ScreenText.xcodeproj` in Xcode.
 3. Select the **ScreenText** scheme and **My Mac**.
 4. Run (**⌘R**).
 
-### Option B — Terminal
+### Option C — Terminal
 
 ```bash
 git clone https://github.com/ThakkarRajan/screentext.git
