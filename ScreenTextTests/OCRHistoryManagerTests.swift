@@ -52,4 +52,31 @@ final class OCRHistoryManagerTests: XCTestCase {
         manager.clearAll()
         XCTAssertTrue(manager.entries.isEmpty)
     }
+
+    func testDifferentTextCreatesMultipleEntries() {
+        let manager = OCRHistoryManager(storageFileURL: historyURL())
+        manager.add(text: "first")
+        manager.add(text: "second")
+        XCTAssertEqual(manager.entries.count, 2)
+        XCTAssertEqual(manager.entries[0].text, "second")
+        XCTAssertEqual(manager.entries[1].text, "first")
+    }
+
+    func testDedupeSameTextBackToBackKeepsSingleEntry() {
+        let manager = OCRHistoryManager(storageFileURL: historyURL())
+        manager.add(text: "same", source: .captured)
+        manager.add(text: "same", source: .copied)
+        XCTAssertEqual(manager.entries.count, 1)
+        XCTAssertEqual(manager.entries[0].source, .captured)
+    }
+
+    func testCapsHistoryAtTwoHundredEntries() {
+        let manager = OCRHistoryManager(storageFileURL: historyURL())
+        for i in 0..<205 {
+            manager.add(text: "line-\(i)")
+        }
+        XCTAssertEqual(manager.entries.count, 200)
+        XCTAssertEqual(manager.entries.first?.text, "line-204")
+        XCTAssertEqual(manager.entries.last?.text, "line-5")
+    }
 }

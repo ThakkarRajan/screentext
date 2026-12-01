@@ -33,15 +33,8 @@ final class AppModel: ObservableObject {
     }
 
     var recognitionLanguages: [String] {
-        get {
-            recognitionLanguagesStorage
-                .split(separator: ",")
-                .map { $0.trimmingCharacters(in: .whitespaces) }
-                .filter { !$0.isEmpty }
-        }
-        set {
-            recognitionLanguagesStorage = newValue.joined(separator: ",")
-        }
+        get { RecognitionLanguageCodes.parse(recognitionLanguagesStorage) }
+        set { recognitionLanguagesStorage = RecognitionLanguageCodes.storageString(for: newValue) }
     }
 
     init() {
@@ -208,6 +201,11 @@ final class AppModel: ObservableObject {
             }
         } catch let error as ScreenCaptureError {
             reportScreenCaptureError(error)
+        } catch OCRError.noResults {
+            reportUserError(
+                title: "No Text Found",
+                message: "No text was recognized in the selection."
+            )
         } catch let error as OCRError {
             reportUserError(title: "OCR Failed", error: error)
         } catch {

@@ -12,7 +12,7 @@ Lazy-senior-dev agent rules from [DietrichGebert/ponytail](https://github.com/Di
 
 ### Issue tracker
 
-Work lives under `.scratch/<feature>/` as markdown (specs + numbered issue files). See `docs/agents/issue-tracker.md`.
+Optional local specs and issues may use `.scratch/` (gitignored); format in `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

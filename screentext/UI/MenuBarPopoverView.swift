@@ -115,12 +115,16 @@ struct MenuBarPopoverView: View {
 
             actionRow("Open Full Window…", icon: "macwindow", shortcut: nil) {
                 onClose()
-                appModel.showMainWindow(section: .clipboard)
+                DispatchQueue.main.async {
+                    appModel.showMainWindow(section: .clipboard)
+                }
             }
 
             actionRow("Getting Started", icon: "book", shortcut: nil) {
                 onClose()
-                appModel.showMainWindow(section: .gettingStarted)
+                DispatchQueue.main.async {
+                    appModel.showMainWindow(section: .gettingStarted)
+                }
             }
 
             thinDivider
@@ -219,8 +223,8 @@ final class MenuBarPopoverController: NSObject, NSPopoverDelegate {
         hosting = host
         popover.contentViewController = host
         popover.contentSize = NSSize(width: ScreentextDesign.popoverWidth, height: 460)
-        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         NSApp.activate(ignoringOtherApps: true)
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
     }
 
     func popoverDidClose(_ notification: Notification) {

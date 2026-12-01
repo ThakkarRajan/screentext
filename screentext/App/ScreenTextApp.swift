@@ -12,5 +12,6 @@ struct ScreenTextApp: App {
         Settings {
             SettingsView(appModel: appModel)
         }
+        .defaultSize(width: 500, height: 580)
     }
 }

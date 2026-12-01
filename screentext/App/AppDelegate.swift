@@ -11,11 +11,34 @@ enum MenuBarLaunchSupport {
         }
     }
 
+    /// Accessory unless a titled window is open or the menu bar item is hidden (macOS 26 quit workaround).
+    static func preferredActivationPolicy(
+        hasVisibleTitledWindow: Bool,
+        menuBarItemHiddenBySystem: Bool
+    ) -> NSApplication.ActivationPolicy {
+        if menuBarItemHiddenBySystem { return .regular }
+        return hasVisibleTitledWindow ? .regular : .accessory
+    }
+
+    static func hasVisibleTitledWindow() -> Bool {
+        NSApp.windows.contains { window in
+            window.isVisible
+                && window.styleMask.contains(.titled)
+                && !(window is NSPanel)
+        }
+    }
+
+    static func syncActivationPolicy() {
+        NSApp.setActivationPolicy(
+            preferredActivationPolicy(
+                hasVisibleTitledWindow: hasVisibleTitledWindow(),
+                menuBarItemHiddenBySystem: menuBarItemHiddenBySystem
+            )
+        )
+    }
+
     static func applyLaunchPolicy() {
-        let wantsAccessory = true
-        let policy: NSApplication.ActivationPolicy =
-            wantsAccessory && !menuBarItemHiddenBySystem ? .accessory : .regular
-        NSApp.setActivationPolicy(policy)
+        syncActivationPolicy()
     }
 }
 
@@ -34,9 +57,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         registerOpenAndReopenAppleEvents()
         DispatchQueue.main.async {
             AppModelRef.current?.presentMainUIOnLaunchIfNeeded()
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            MenuBarLaunchSupport.applyLaunchPolicy()
         }
     }
 

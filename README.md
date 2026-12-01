@@ -109,10 +109,12 @@ xcodebuild -scheme ScreenText -configuration Debug -destination 'platform=macOS'
 ```
 
 ```bash
-xcodebuild test -project ScreenText.xcodeproj -scheme ScreenText -configuration Debug -destination 'platform=macOS' -derivedDataPath build
+./scripts/test.sh
 ```
 
-Agent and contributor notes: `AGENTS.md`, `cursor.md`. Issues and specs for maintainers may live under `.scratch/` and `docs/agents/`.
+CI runs the same `xcodebuild test` on push/PR (`.github/workflows/ci.yml`).
+
+Agent and contributor notes: `AGENTS.md`, `cursor.md`, and `docs/agents/`.
 
 ## License
 

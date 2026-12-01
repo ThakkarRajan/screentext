@@ -21,6 +21,37 @@ enum OCRError: LocalizedError {
 
 struct TextRecognitionService {
     func recognizeText(in image: CGImage, languages: [String]) async throws -> String {
+        guard try await containsTextRegions(in: image) else {
+            throw OCRError.noResults
+        }
+        return try await performAccurateRecognition(in: image, languages: languages)
+    }
+
+    /// Cheap Vision pass so empty selections fail fast instead of waiting on `.accurate` OCR.
+    private func containsTextRegions(in image: CGImage) async throws -> Bool {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, Error>) in
+            let safe = SafeContinuation(continuation)
+            let request = VNDetectTextRectanglesRequest { request, error in
+                if let error {
+                    safe.resume(throwing: OCRError.visionFailure(error))
+                    return
+                }
+                let observations = request.results as? [VNTextObservation] ?? []
+                safe.resume(returning: !observations.isEmpty)
+            }
+
+            DispatchQueue.global(qos: .userInitiated).async {
+                let handler = VNImageRequestHandler(cgImage: image, options: [:])
+                do {
+                    try handler.perform([request])
+                } catch {
+                    safe.resume(throwing: OCRError.visionFailure(error))
+                }
+            }
+        }
+    }
+
+    private func performAccurateRecognition(in image: CGImage, languages: [String]) async throws -> String {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<String, Error>) in
             let safe = SafeContinuation(continuation)
 
