@@ -47,6 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
+        LaunchSessionState.wasLaunchedAtLogin = LoginItemManager.wasLaunchedAtLogin
         terminateOtherInstances()
         ProcessInfo.processInfo.disableAutomaticTermination("Screen Text menu bar utility")
         MenuBarLaunchSupport.applyLaunchPolicy()

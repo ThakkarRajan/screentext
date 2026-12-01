@@ -73,6 +73,7 @@ final class AppModel: ObservableObject {
     func presentMainUIOnLaunchIfNeeded() {
         guard !LaunchSessionState.didPresentMainWindowThisSession else { return }
         LaunchSessionState.didPresentMainWindowThisSession = true
+        guard !LaunchSessionState.wasLaunchedAtLogin else { return }
         presentMainUIOnLaunch()
     }
 
